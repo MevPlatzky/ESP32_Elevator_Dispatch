@@ -17,6 +17,13 @@ htmlcov/
 venv/
 env/
 
+# Secrets & local TLS certificates
+.env
+*.pem
+*.key
+*.crt
+certs/
+
 # IDEs & OS
 .vscode/
 .idea/
