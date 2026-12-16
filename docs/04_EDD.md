@@ -28,7 +28,9 @@
   - `SimulatedElevator(spec: ElevatorSpec, rng: random.Random)`: מנהל מצב פיזיקלי, תור עצירות, נוסעים במעלית, משקל, והפקת `ElevatorState`.
 - `engine.py`:
   - `Simulator(config: SimulationConfig, allocator: Allocator)`
-  - `run(requests: list[Request]) -> SimulationResult`: מריץ את לולאת האירועים ומפיק `output.csv` + מדדים (`avg_wait_s`, `avg_travel_s`, `avg_total_s`).
+  - מתודות שליטה במחזור חיים: `reset()`, `start(requests)`, `stop()`, `step()`, `get_states() -> list[ElevatorState]`
+  - תמיכה ב**זמן וירטואלי** (`speed_multiplier`: `1.0`, `5.0`, `10.0`, `100.0`, `1000.0`, או `0` = הרצה מיידית ללא המתנה).
+  - `run(requests: list[Request]) -> SimulationResult`: מזין **בקשה אחת בכל פעם בזמן אמת (Online)** לאלגוריתם, מריץ את לולאת האירועים ומפיק `output.csv` + מדדים (`avg_wait_s`, `avg_travel_s`, `avg_total_s`).
 
 ### `src/algorithms/`
 - `base.py`: מחלקה אבסטרקטית `Allocator(ABC)` עם `initialize(config)` ו-`allocate(request, states)`.

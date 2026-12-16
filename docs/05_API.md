@@ -4,8 +4,9 @@
 
 ---
 
-## 1. Python Internal Interface (`src/algorithms/base.py`)
+## 1. Python Internal Interfaces
 
+### `Allocator` (`src/algorithms/base.py`)
 ```python
 class Allocator(ABC):
     @abstractmethod
@@ -14,8 +15,21 @@ class Allocator(ABC):
 
     @abstractmethod
     def allocate(self, request: Request, states: list[ElevatorState]) -> Response:
-        """Selects an eligible elevator for the incoming request in real time."""
+        """Selects an eligible elevator for the incoming request in real time (Online)."""
 ```
+
+### `Simulator` Control & Virtual Time (`src/simulator/engine.py`)
+```python
+class Simulator:
+    def reset(self) -> None: ...
+    def start(self, requests: list[Request], speed_multiplier: float = 0.0) -> None: ...
+    def stop(self) -> None: ...
+    def step(self) -> bool: ...
+    def get_states(self) -> list[ElevatorState]: ...
+    def run(self, requests: list[Request], speed_multiplier: float = 0.0) -> SimulationResult: ...
+```
+- `speed_multiplier = 0.0`: הרצה מיידית (ללא המתנה, אידיאלי לטסטים ול-Benchmark).
+- `speed_multiplier > 0`: זמן וירטואלי מואץ (`1.0`, `5.0`, `10.0`, `100.0`, `1000.0`).
 
 ---
 
