@@ -154,6 +154,12 @@ class TestMessagesAndRules(unittest.TestCase):
         r2 = Request("R2", 2.0, 0, 10)
         validate_requests([r1, r2], self.config)
 
+        # Ties on time_s accept any request_id order (e.g. external generators).
+        validate_requests(
+            [Request("R9", 1.0, 0, 5), Request("R10", 1.0, 0, 6)],
+            self.config,
+        )
+
         with self.assertRaises(ContractValidationError):
             validate_requests([r2, r1], self.config)
 

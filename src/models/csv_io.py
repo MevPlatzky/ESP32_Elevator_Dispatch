@@ -59,10 +59,10 @@ def read_requests_csv(
 
 
 def write_requests_csv(requests: list[Request], path: str | Path) -> None:
-    """Write requests sorted by (time_s, request_id) to a UTF-8 CSV file."""
+    """Write requests stably sorted by time_s to a UTF-8 CSV file."""
     csv_path = Path(path)
     csv_path.parent.mkdir(parents=True, exist_ok=True)
-    sorted_requests = sorted(requests, key=lambda r: (r.time_s, r.request_id))
+    sorted_requests = sorted(requests, key=lambda r: r.time_s)
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(REQUESTS_HEADER)

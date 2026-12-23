@@ -197,21 +197,23 @@ def validate_request(data: dict[str, Any] | Request, config: SimulationConfig) -
 
 
 def validate_requests(requests: list[Request], config: SimulationConfig) -> None:
-    """Validate a list of Requests for schema, rule 6, unique IDs, and sort order."""
+    """Validate a list of Requests for schema, rule 6, unique IDs, and non-decreasing time_s.
+
+    Ties on time_s may appear in any request_id order to stay compatible with external generators.
+    """
     seen_ids: set[str] = set()
-    prev_key: tuple[float, str] | None = None
+    prev_time: float | None = None
     for req in requests:
         validate_request(req, config)
         if req.request_id in seen_ids:
             raise ContractValidationError(f"Duplicate request_id '{req.request_id}'.")
         seen_ids.add(req.request_id)
 
-        key = (req.time_s, req.request_id)
-        if prev_key is not None and key < prev_key:
+        if prev_time is not None and req.time_s < prev_time:
             raise ContractValidationError(
-                f"Requests are not sorted by (time_s, request_id): {key} came after {prev_key}."
+                f"Requests are not sorted by time_s: {req.time_s} came after {prev_time}."
             )
-        prev_key = key
+        prev_time = req.time_s
 
 
 def validate_response(
