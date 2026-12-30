@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from .base import Allocator
 from .baseline import NearestElevatorAllocator, RoundRobinAllocator
+from .smart import SmartCostAllocator
 
 ALGORITHMS: dict[str, type[Allocator]] = {
     NearestElevatorAllocator.name: NearestElevatorAllocator,
     RoundRobinAllocator.name: RoundRobinAllocator,
+    SmartCostAllocator.name: SmartCostAllocator,
 }
 
 
@@ -24,5 +26,6 @@ __all__ = [
     "Allocator",
     "NearestElevatorAllocator",
     "RoundRobinAllocator",
+    "SmartCostAllocator",
     "create_allocator",
 ]
