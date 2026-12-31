@@ -31,6 +31,7 @@ class SmartCostAllocator(Allocator):
                 "door_close": spec.door_close_s,
                 "board": spec.boarding_time_s.mean,
                 "max_persons": spec.max_persons,
+                "max_weight_kg": spec.max_weight_kg,
             }
             self._assigned[spec.id] = []
 
@@ -80,6 +81,7 @@ class SmartCostAllocator(Allocator):
             entries = self._assigned[spec.id]
             waiting = [(e[0], e[1], e[2]) for e in entries if e[3] == "waiting"]
             riders = [(e[0], e[2]) for e in entries if e[3] == "riding"]
+            extra_persons = max(0, (st.persons or 0) - len(riders))
             cost = smart_core.marginal_cost(
                 st.floor,
                 direction,
@@ -89,6 +91,8 @@ class SmartCostAllocator(Allocator):
                 new_trip,
                 self._params[spec.id],
                 overflow_penalty=self.overflow_penalty,
+                extra_persons=extra_persons,
+                initial_load_kg=st.load_kg,
             )
             candidates.append((cost, spec.id))
 

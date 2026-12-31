@@ -68,6 +68,7 @@ class ElevatorAllocatorService:
                     "door_close": float(elev["door_close_s"]),
                     "board": float(bt["mean"]),
                     "max_persons": int(elev["max_persons"]),
+                    "max_weight_kg": float(elev["max_weight_kg"]),
                 }
                 new_assigned[eid] = []
         except (KeyError, TypeError, ValueError) as exc:
@@ -176,6 +177,8 @@ class ElevatorAllocatorService:
                 else:
                     riders.append((e[0], e[2]))
 
+            persons = st.get("persons")
+            extra_persons = (persons - len(riders)) if (persons is not None and persons > len(riders)) else 0
             cost = smart_core.marginal_cost(
                 floor,
                 direction,
@@ -185,6 +188,8 @@ class ElevatorAllocatorService:
                 new_trip,
                 self.params[eid],
                 overflow_penalty=self.overflow_penalty,
+                extra_persons=extra_persons,
+                initial_load_kg=st.get("load_kg"),
             )
             candidates.append((cost, eid))
 

@@ -52,16 +52,33 @@ def look_next(floor, direction, stops):
     return best
 
 
-def simulate_route(floor, direction, t, waiting, riders, p):
+def simulate_route(
+    floor,
+    direction,
+    t,
+    waiting,
+    riders,
+    p,
+    extra_persons=0,
+    initial_load_kg=None,
+    est_person_kg=78.0,
+):
     v = p["v"]
     a = p["a"]
     door_open = p["door_open"]
     door_close = p["door_close"]
     board = p["board"]
     max_persons = p["max_persons"]
+    max_weight_kg = p.get("max_weight_kg")
 
     w = list(waiting)
     r = list(riders)
+    occ_extra = extra_persons if extra_persons > 0 else 0
+    if initial_load_kg is not None:
+        load_kg = float(initial_load_kg)
+    else:
+        load_kg = (len(r) + occ_extra) * est_person_kg
+
     completions = {}
     overflow = {}
 
@@ -93,15 +110,26 @@ def simulate_route(floor, direction, t, waiting, riders, p):
                 n_alight += 1
             else:
                 next_r.append(item)
+        if n_alight > 0:
+            total_before = len(r) + occ_extra
+            if total_before > 0:
+                load_kg = load_kg * (1.0 - (float(n_alight) / float(total_before)))
+                if load_kg < 0.0:
+                    load_kg = 0.0
         r = next_r
 
         n_board = 0
         next_w = []
         for item in w:
             if item[1] == floor:
-                if len(r) >= max_persons:
+                over_persons = (len(r) + occ_extra) >= max_persons
+                over_weight = (max_weight_kg is not None) and (
+                    (load_kg + est_person_kg) > max_weight_kg
+                )
+                if over_persons or over_weight:
                     overflow[item[0]] = True
                 r.append((item[0], item[2]))
+                load_kg += est_person_kg
                 n_board += 1
             else:
                 next_w.append(item)
@@ -112,26 +140,66 @@ def simulate_route(floor, direction, t, waiting, riders, p):
     return completions, overflow
 
 
-def marginal_cost(floor, direction, t, waiting, riders, new, p, overflow_penalty=120.0):
+def marginal_cost(
+    floor,
+    direction,
+    t,
+    waiting,
+    riders,
+    new,
+    p,
+    overflow_penalty=120.0,
+    extra_persons=0,
+    initial_load_kg=None,
+    fairness_alpha=0.6,
+):
     # Compute relative to t=0.0 so MicroPython 32-bit floats stay numerically accurate
     # even late in long simulations (e.g., t > 1800s).
-    base_comp, base_overflow = simulate_route(floor, direction, 0.0, waiting, riders, p)
+    base_comp, base_overflow = simulate_route(
+        floor,
+        direction,
+        0.0,
+        waiting,
+        riders,
+        p,
+        extra_persons=extra_persons,
+        initial_load_kg=initial_load_kg,
+    )
     new_wait = list(waiting)
     new_wait.append(new)
-    with_comp, overflow = simulate_route(floor, direction, 0.0, new_wait, riders, p)
+    with_comp, overflow = simulate_route(
+        floor,
+        direction,
+        0.0,
+        new_wait,
+        riders,
+        p,
+        extra_persons=extra_persons,
+        initial_load_kg=initial_load_kg,
+    )
 
     new_pid = new[0]
     if new_pid not in with_comp:
         return float("inf")
 
     base_sum = 0.0
+    base_max = 0.0
     for val in base_comp.values():
         base_sum += val
+        if val > base_max:
+            base_max = val
+
     with_sum = 0.0
+    with_max = 0.0
     for val in with_comp.values():
         with_sum += val
+        if val > with_max:
+            with_max = val
 
     cost = with_sum - base_sum
+    if fairness_alpha > 0.0 and with_max > base_max:
+        cost += fairness_alpha * (with_max - base_max)
+
     extra_overflows = 0
     for pid in overflow:
         if not base_overflow.get(pid):

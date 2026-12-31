@@ -53,8 +53,8 @@ Averaged across **20 deterministic scenarios** per load (4 traffic patterns: `up
 
 | Workload | `nearest` | `round_robin` | `smart` | Re-requests (`smart`) | Improvement vs Best Baseline |
 |---|---:|---:|---:|---:|---:|
-| **300 requests / 30 min** | 81.5s | 71.2s | **53.8s** | 0 | **−24.5%** |
-| **600 requests / 30 min** | 216.7s | 213.5s | **92.5s** | 0 | **−57.0%** |
+| **300 requests / 30 min** | 81.5s | 71.2s | **51.4s** | 0 | **−27.8%** |
+| **600 requests / 30 min** | 216.7s | 213.5s | **88.3s** | 1 | **−58.7%** |
 
 ```mermaid
 xychart-beta
@@ -63,7 +63,7 @@ xychart-beta
     y-axis "Avg Total Time (s)" 0 --> 240
     bar "Nearest" [81.5, 216.7]
     bar "Round Robin" [71.2, 213.5]
-    bar "Smart DD" [53.8, 92.5]
+    bar "Smart DD" [51.4, 88.3]
 ```
 
 ### 2. Physical Hardware Verification — Waveshare ESP32-S3-Zero (WiFi)

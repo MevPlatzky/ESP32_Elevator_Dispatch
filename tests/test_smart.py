@@ -113,6 +113,25 @@ class TestSmartAllocator(unittest.TestCase):
         c_late = smart_core.marginal_cost(0, 1, 50000.0, [("W1", 2, 8)], [("R0", 5)], ("N1", 3, 10), p)
         self.assertEqual(c0, c_late)
 
+    def test_weight_sensor_triggers_overflow_penalty(self) -> None:
+        """Weight sensor (load_kg) near max_weight_kg incurs overflow_penalty even if persons < max."""
+        p = {
+            "v": 1.0,
+            "a": 0.5,
+            "door_open": 1.0,
+            "door_close": 1.0,
+            "board": 1.0,
+            "max_persons": 10,
+            "max_weight_kg": 400.0,
+        }
+        c_light = smart_core.marginal_cost(
+            0, 0, 0.0, [], [], ("N1", 0, 5), p, overflow_penalty=120.0, initial_load_kg=100.0
+        )
+        c_heavy = smart_core.marginal_cost(
+            0, 0, 0.0, [], [], ("N1", 0, 5), p, overflow_penalty=120.0, initial_load_kg=360.0
+        )
+        self.assertAlmostEqual(c_heavy - c_light, 120.0, places=6)
+
     def test_prefers_idle_express_over_busy_local(self) -> None:
         alloc = SmartCostAllocator()
         alloc.initialize(self.example_cfg)
