@@ -2,7 +2,7 @@
   <a href="README.md"><strong> Read in English</strong></a>
 </p>
 
-# מערכת הקצאת מעליות חכמה — Smart Elevator Allocation System (Ex3)
+# מערכת הקצאת מעליות חכמה — Smart Elevator Allocation System
 
 ![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)
 ![MicroPython](https://img.shields.io/badge/ESP32--S3--Zero-MicroPython%20v1.25-00979D?logo=espressif&logoColor=white)
