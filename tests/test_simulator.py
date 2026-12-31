@@ -23,7 +23,7 @@ from src.models import (
     validate_elevator_state,
     write_output_csv,
 )
-from src.simulator import ElevatorPhase, Passenger, SimulatedElevator, Simulator
+from src.simulator import ElevatorPhase, Passenger, SimulatedElevator, Simulator, metrics_from_events
 
 EXAMPLE_CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "example.config.json"
 
@@ -130,6 +130,28 @@ class TestSimulator(unittest.TestCase):
         self.assertEqual(by_id["R1"], ["ASSIGN", "PICKUP", "DROPOFF"])
         self.assertEqual(by_id["R2"], ["ASSIGN"])
         self.assertEqual(by_id["R2-r1"], ["ASSIGN", "PICKUP", "DROPOFF"])
+
+        # Item 6: metrics_from_events merges R2 and R2-r1 so CSV metrics match simulator metrics.
+        ev_metrics = metrics_from_events(result.events)
+        self.assertEqual(ev_metrics["num_completed_requests"], 2.0)
+        self.assertEqual(ev_metrics["num_rerequests"], 1.0)
+        self.assertAlmostEqual(ev_metrics["avg_wait_s"], result.metrics["avg_wait_s"], places=3)
+        self.assertAlmostEqual(ev_metrics["avg_travel_s"], result.metrics["avg_travel_s"], places=3)
+        self.assertAlmostEqual(ev_metrics["avg_total_s"], result.metrics["avg_total_s"], places=3)
+
+    def test_simulator_lifecycle_controls_tc11(self) -> None:
+        """TC-11 / REQ-11: step(), get_states(), stop(), and reset() behave cleanly."""
+        sim = Simulator(self.config, NearestElevatorAllocator())
+        sim.load([Request("R1", 1.0, 0, 5), Request("R2", 5.0, 0, 7)])
+        self.assertTrue(sim.step())
+        self.assertAlmostEqual(sim.clock, 1.0)
+        states = sim.get_states()
+        self.assertEqual(len(states), 2)
+
+        sim.stop()
+        sim.reset()
+        self.assertEqual(sim.clock, 0.0)
+        self.assertEqual(sim.passengers, [])
 
     def test_full_by_weight_rerequest(self) -> None:
         """With max_persons=10 and max_weight_kg=100, two ~75kg passengers trigger a re-request."""

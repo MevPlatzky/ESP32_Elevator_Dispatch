@@ -113,10 +113,12 @@ def simulate_route(floor, direction, t, waiting, riders, p):
 
 
 def marginal_cost(floor, direction, t, waiting, riders, new, p, overflow_penalty=120.0):
-    base_comp, base_overflow = simulate_route(floor, direction, t, waiting, riders, p)
+    # Compute relative to t=0.0 so MicroPython 32-bit floats stay numerically accurate
+    # even late in long simulations (e.g., t > 1800s).
+    base_comp, base_overflow = simulate_route(floor, direction, 0.0, waiting, riders, p)
     new_wait = list(waiting)
     new_wait.append(new)
-    with_comp, overflow = simulate_route(floor, direction, t, new_wait, riders, p)
+    with_comp, overflow = simulate_route(floor, direction, 0.0, new_wait, riders, p)
 
     new_pid = new[0]
     if new_pid not in with_comp:
@@ -129,7 +131,7 @@ def marginal_cost(floor, direction, t, waiting, riders, new, p, overflow_penalty
     for val in with_comp.values():
         with_sum += val
 
-    cost = with_sum - base_sum - t
+    cost = with_sum - base_sum
     extra_overflows = 0
     for pid in overflow:
         if not base_overflow.get(pid):

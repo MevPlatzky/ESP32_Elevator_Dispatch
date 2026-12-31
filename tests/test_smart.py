@@ -99,6 +99,20 @@ class TestSmartAllocator(unittest.TestCase):
         )
         self.assertAlmostEqual(cost_with_penalty - cost_no_penalty, 120.0, places=6)
 
+    def test_marginal_cost_invariant_to_absolute_time(self) -> None:
+        """Item 10: marginal_cost uses relative time so float32 on ESP32 stays accurate."""
+        p = {
+            "v": 0.8,
+            "a": 0.3,
+            "door_open": 2.0,
+            "door_close": 2.5,
+            "board": 1.2,
+            "max_persons": 13,
+        }
+        c0 = smart_core.marginal_cost(0, 1, 0.0, [("W1", 2, 8)], [("R0", 5)], ("N1", 3, 10), p)
+        c_late = smart_core.marginal_cost(0, 1, 50000.0, [("W1", 2, 8)], [("R0", 5)], ("N1", 3, 10), p)
+        self.assertEqual(c0, c_late)
+
     def test_prefers_idle_express_over_busy_local(self) -> None:
         alloc = SmartCostAllocator()
         alloc.initialize(self.example_cfg)

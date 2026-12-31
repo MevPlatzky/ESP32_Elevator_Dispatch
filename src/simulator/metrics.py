@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 
 from src.models import OutputEvent
 
 from .elevator_sim import Passenger
+
+_REREQUEST_SUFFIX = re.compile(r"-r\d+$")
+
+
+def _base_request_id(request_id: str) -> str:
+    """Strip simulator re-request suffix ('-rN') to get the original passenger request_id."""
+    return _REREQUEST_SUFFIX.sub("", request_id)
 
 
 def passenger_metrics(passengers: list[Passenger]) -> dict[str, float]:
@@ -44,23 +52,44 @@ def passenger_metrics(passengers: list[Passenger]) -> dict[str, float]:
 
 
 def metrics_from_events(events: list[OutputEvent]) -> dict[str, float]:
-    """Compute contract-style metrics per request_id from any output.csv event stream."""
-    by_id: dict[str, dict[str, float]] = defaultdict(dict)
+    """Compute end-to-end metrics per passenger from any output.csv event stream.
+
+    Re-request attempts (`<id>-rN`) are merged under their original base request ID so that
+    wait time and total time include the initial ASSIGN before any full-elevator rejection.
+    """
+    first_assign: dict[str, float] = {}
+    assign_counts: dict[str, int] = defaultdict(int)
+    pickup_time: dict[str, float] = {}
+    dropoff_time: dict[str, float] = {}
+
     for ev in events:
-        by_id[ev.request_id][ev.event] = ev.time_s
+        base_id = _base_request_id(ev.request_id)
+        if ev.event == "ASSIGN":
+            assign_counts[base_id] += 1
+            if base_id not in first_assign or ev.time_s < first_assign[base_id]:
+                first_assign[base_id] = ev.time_s
+        elif ev.event == "PICKUP":
+            pickup_time[base_id] = ev.time_s
+        elif ev.event == "DROPOFF":
+            dropoff_time[base_id] = ev.time_s
 
     waits: list[float] = []
     travels: list[float] = []
     totals: list[float] = []
-    for times in by_id.values():
-        if "ASSIGN" in times and "PICKUP" in times and "DROPOFF" in times:
-            waits.append(times["PICKUP"] - times["ASSIGN"])
-            travels.append(times["DROPOFF"] - times["PICKUP"])
-            totals.append(times["DROPOFF"] - times["ASSIGN"])
+    total_rerequests = sum(max(0, c - 1) for c in assign_counts.values())
+
+    for base_id, t_assign in first_assign.items():
+        if base_id in pickup_time and base_id in dropoff_time:
+            t_pickup = pickup_time[base_id]
+            t_dropoff = dropoff_time[base_id]
+            waits.append(t_pickup - t_assign)
+            travels.append(t_dropoff - t_pickup)
+            totals.append(t_dropoff - t_assign)
 
     if not totals:
         return {
             "num_completed_requests": 0.0,
+            "num_rerequests": float(total_rerequests),
             "avg_wait_s": 0.0,
             "avg_travel_s": 0.0,
             "avg_total_s": 0.0,
@@ -71,6 +100,7 @@ def metrics_from_events(events: list[OutputEvent]) -> dict[str, float]:
     n = len(totals)
     return {
         "num_completed_requests": float(n),
+        "num_rerequests": float(total_rerequests),
         "avg_wait_s": round(sum(waits) / n, 3),
         "avg_travel_s": round(sum(travels) / n, 3),
         "avg_total_s": round(sum(totals) / n, 3),
