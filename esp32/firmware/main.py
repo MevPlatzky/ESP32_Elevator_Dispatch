@@ -51,9 +51,37 @@ class StatusLed:
             pass
 
 
-def connect_wifi(ssid, password, led, timeout_s=20):
+def start_ap(ssid, password, led):
+    ap = network.WLAN(network.AP_IF)
+    ap.active(False)
+    time.sleep_ms(200)
+    ap.active(True)
+    time.sleep_ms(200)
+    if password and len(password) >= 8:
+        ap.config(essid=ssid, password=password, authmode=network.AUTH_WPA_WPA2_PSK)
+    else:
+        ap.config(essid=ssid, authmode=network.AUTH_OPEN)
+    ip = ap.ifconfig()[0]
+    print("WiFi AP started! SSID:", ssid, "| ESP32 IP:", ip)
+    led.set_color(0, 20, 0)  # Green = ready
+    return ip
+
+
+def connect_wifi(ssid, password, led, timeout_s=25):
     wlan = network.WLAN(network.STA_IF)
+    wlan.active(False)
+    time.sleep_ms(200)
     wlan.active(True)
+    time.sleep_ms(200)
+    try:
+        # Disable modem sleep and cap TX power for stable Waveshare ESP32-S3-Zero RF.
+        wlan.config(pm=wlan.PM_NONE)
+    except Exception:
+        pass
+    try:
+        wlan.config(txpower=8.5)
+    except Exception:
+        pass
     if not wlan.isconnected():
         print("Connecting to WiFi:", ssid)
         led.set_color(0, 0, 20)  # Blue = connecting
@@ -147,7 +175,13 @@ def serve():
         enabled=getattr(wifi_config, "ENABLE_LED", True),
         pin_num=getattr(wifi_config, "LED_PIN", 21),
     )
-    ip = connect_wifi(wifi_config.WIFI_SSID, wifi_config.WIFI_PASSWORD, led)
+    mode = str(getattr(wifi_config, "WIFI_MODE", "sta")).lower()
+    if mode == "ap":
+        ap_ssid = getattr(wifi_config, "AP_SSID", "ESP32-Elevator")
+        ap_password = getattr(wifi_config, "AP_PASSWORD", "elevator123")
+        ip = start_ap(ap_ssid, ap_password, led)
+    else:
+        ip = connect_wifi(wifi_config.WIFI_SSID, wifi_config.WIFI_PASSWORD, led)
     port = int(getattr(wifi_config, "HTTP_PORT", 80))
     api_token = getattr(wifi_config, "API_TOKEN", "")
 

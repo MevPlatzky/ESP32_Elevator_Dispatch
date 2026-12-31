@@ -48,4 +48,4 @@
 | D-4 (Simulator) | REQ-05..08, REQ-11, NFR-02 | UC-02 | SDD §2, EDD §2, §4 | TC-05, TC-06, TC-07, TC-11 (`tests/test_physics.py`, `tests/test_simulator.py`) | Passed |
 | D-5 (Algorithms) | REQ-09, NFR-04 | UC-02, UC-05 | SDD §3, EDD §3 | TC-08 (`tests/test_algorithms.py`, `tests/test_smart.py`) | Passed |
 | D-6 (Web GUI) | REQ-10 | UC-04 | SDD §2, §5 | Manual / UI check | Pending (Teammate) |
-| D-7 (ESP32 Firmware) | REQ-12, NFR-03, NFR-06 | UC-03 | SDD §5, API Docs §2 | TC-09, TC-10 (`tests/test_esp32.py`) | Passed (Mock) / Pending Hardware |
+| D-7 (ESP32 Firmware) | REQ-12, NFR-03, NFR-06 | UC-03 | SDD §5, API Docs §2 | TC-09, TC-10 (`tests/test_esp32.py` + ESP32-S3-Zero) | Passed (Mock + Hardware) |

@@ -15,7 +15,7 @@
 | 8 | סימולציה + GUI | ⚠️ הסימולטור מוכן, ה-GUI באחריות השותף (משימה 2) |
 | 9 | אסטרטגיית בדיקות | ✅ [STP/STD](06_STP_STD.md) (מעודכן) |
 | 10 | פורמט הפלט | ✅ כולל איחוד re-requests ב-`metrics_from_events` |
-| 11 | ESP32 ב-WiFi/BLE | 🟡 קוד, קושחה ל-ESP32-S3-Zero ובדיקות Mock מוכנים; נותר אימות על הלוח הפיזי (משימה 1) |
+| 11 | ESP32 ב-WiFi/BLE | ✅ הושלם ואומת על חומרה פיזית (ESP32-S3-Zero, התאמה 100%, 38.1ms ממוצע) |
 | 12 | סיכום תוצאות | ❌ לא התחיל (משימה 3) |
 
 ## תוצאות עד כה
@@ -34,11 +34,11 @@ python -m src.benchmark --num 600 --out data/benchmark_600.csv
 
 ## חובה להגשה
 
-- [ ] **1. ESP32 (סעיף 11) — קוד הושלם, נותר אימות על חומרה**
+- [x] **1. ESP32 (סעיף 11) — הושלם ואומת על חומרה פיזית!**
   - [x] לקוח `ESP32HttpAllocator` ב-`src/algorithms/esp32_client.py` + דגלי CLI (`--algo esp32 --esp32-url`).
-  - [x] קושחת MicroPython מלאה ל-**ESP32-S3-Zero** ב-`esp32/firmware/` (`allocator_service.py`, `main.py`, `wifi_config.example.py`, `README.md`).
-  - [x] בדיקות אינטגרציה מול Mock HTTP Server ב-`tests/test_esp32.py` (TC-09, TC-10 + התאמה של 100% ל-`SmartCostAllocator`).
-  - [ ] צריבה והרצת סימולציה בפועל מול לוח ה-ESP32-S3-Zero הפיזי דרך WiFi.
+  - [x] קושחת MicroPython מלאה ל-**ESP32-S3-Zero** ב-`esp32/firmware/` (`allocator_service.py`, `main.py` עם מצבי `sta` ו-`ap`, `wifi_config.example.py`, `README.md`).
+  - [x] בדיקות אינטגרציה מול Mock HTTP Server ב-`tests/test_esp32.py` (TC-09, TC-10).
+  - [x] **אימות חומרה מלא על ESP32-S3-Zero (SoftAP `192.168.4.1`):** 111 קריאות `/allocate` ב-`4.31s`, זמן תגובה ממוצע `38.1ms` (מקסימום `57.6ms` << `500ms`), התאמה של **100% בייט-לבייט** בין `data/output_esp32.csv` ל-`data/output_smart.csv`!
 - [ ] **2. GUI (סעיף 8) — באחריות השותף**
   - **מצב קיים:** אין GUI. ב-`src/simulator/engine.py` כבר יש `snapshot()` עם מיקום רציף של המעליות, ו-`run()` מקבל `on_step`.
   - **מה לעשות:** דף דפדפן ב-`src/gui/` עם תנועת המעליות, שליטה במהירות ומדדים. מומלץ להציג שני אלגוריתמים זה לצד זה.

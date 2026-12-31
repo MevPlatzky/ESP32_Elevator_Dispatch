@@ -30,7 +30,9 @@
    ```powershell
    copy esp32\firmware\wifi_config.example.py esp32\firmware\wifi_config.py
    ```
-2. ערוך את `esp32/firmware/wifi_config.py` והכנס את `WIFI_SSID` ו-`WIFI_PASSWORD` של רשת ה-2.4GHz שלך (ואם תרצה, גם `API_TOKEN`).
+2. ערוך את `esp32/firmware/wifi_config.py`:
+   - **מצב SoftAP מומלץ להצגה בכיתה (`WIFI_MODE = "ap"`):** ה-ESP32 יוצר בעצמו רשת WiFi (`ESP32-Elevator` / `elevator123`) בכתובת קבועה **`http://192.168.4.1`** (ללא צורך בראוטר וללא חסימת Client Isolation).
+   - **מצב ראוטר (`WIFI_MODE = "sta"`):** הכנס `WIFI_SSID` ו-`WIFI_PASSWORD` של רשת **2.4GHz** (ראוטר ביתי או Windows Mobile Hotspot).
 3. העלה לתיקיית השורש (`/`) של ה-ESP32-S3-Zero (דרך **Thonny** או `mpremote`) את **4 הקבצים הבאים**:
    - `src/algorithms/smart_core.py` -> `/smart_core.py`
    - `esp32/firmware/allocator_service.py` -> `/allocator_service.py`
