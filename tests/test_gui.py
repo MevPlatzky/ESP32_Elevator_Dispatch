@@ -64,6 +64,22 @@ class TestWebGuiServer(unittest.TestCase):
             self.assertEqual([run["algorithm"] for run in data["runs"]], ["nearest", "round_robin", "smart"])
             self.assertEqual(data["runs"][2]["metrics"]["num_completed"], 20.0)
 
+    def test_simulate_custom_elevator_count(self) -> None:
+        payload = {
+            "config": "example.config.json",
+            "num_requests": 20,
+            "duration_s": 200,
+            "pattern": "up_peak",
+            "seed": 42,
+            "num_elevators": 6,
+            "algos": ["smart"],
+        }
+        r = requests.post(f"{self.base_url}/api/simulate", json=payload, timeout=5.0)
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(len(data["building"]["elevators"]), 6)
+        self.assertEqual(data["runs"][0]["metrics"]["num_completed"], 20.0)
+
     def test_simulate_side_by_side_smart_vs_nearest(self) -> None:
         payload = {
             "config": "example.config.json",

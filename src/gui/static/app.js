@@ -78,6 +78,7 @@
     todSelect: document.getElementById("tod-select"),
     loadSelect: document.getElementById("load-select"),
     modeSelect: document.getElementById("mode-select"),
+    numElevators: document.getElementById("num-elevators"),
     numRequests: document.getElementById("num-requests"),
     durationS: document.getElementById("duration-s"),
     seedInput: document.getElementById("seed-input"),
@@ -260,7 +261,7 @@
     const b = data.building;
     const numFloors = b.max_floor - b.min_floor + 1;
     const floorH = Math.max(19, Math.min(28, Math.floor(470 / numFloors)));
-    const shaftW = Math.max(64, Math.min(86, Math.floor(310 / b.elevators.length)));
+    const shaftW = Math.max(44, Math.min(86, Math.floor(330 / b.elevators.length)));
     const badgeColW = 34;
     const pedColW = 46;
     const leftPad = badgeColW + pedColW;
@@ -564,12 +565,14 @@
     els.btnRun.textContent = "Running…";
 
     const tod = TOD_PRESETS[els.todSelect.value] || TOD_PRESETS.morning;
+    const rawElev = els.numElevators.value.trim();
     const payload = {
       config: els.cfgSelect.value,
       pattern: tod.pattern,
       num_requests: Number(els.numRequests.value),
       duration_s: Number(els.durationS.value),
       seed: Number(els.seedInput.value),
+      num_elevators: rawElev ? Number(rawElev) : null,
       algos: selectedAlgos(),
       esp32_url: els.esp32Url.value.trim(),
     };

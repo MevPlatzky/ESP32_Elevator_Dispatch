@@ -2,28 +2,32 @@
 
 ![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)
 ![MicroPython](https://img.shields.io/badge/ESP32--S3--Zero-MicroPython%20v1.25-00979D?logo=espressif&logoColor=white)
-![Tests](https://img.shields.io/badge/pytest-66%20passed-10b981)
+![Tests](https://img.shields.io/badge/pytest-67%20passed-10b981)
 ![Contract](https://img.shields.io/badge/CONTRACT.md-100%25%20Compliant-8b5cf6)
 
-מערכת הנדסית מקצה לקצה לתכנון, סימולציה והקצאה חכמה של מעליות בשיטת **Destination Dispatch** בזמן אמת (Online) — למזעור הזמן הכולל של הנוסעים (`DROPOFF - ASSIGN`).  
-הפרויקט פותח במסגרת **מטלה 3 (Ex3)** בקורס *מבוא להנדסת תוכנה (OOP / OOD)* באוניברסיטת אריאל, ומשלב סימולטור פיזיקלי בפייתון, ממשק Web GUI חי, והרצת אלגוריתם ההקצאה על מיקרו-בקר פיזי **Waveshare ESP32-S3-Zero** מעל WiFi.
+An end-to-end **real-time (online) Destination Dispatch** smart elevator allocation system built for **Assignment 3 (Ex3)** in *Introduction to Software Engineering (OOP / OOD)* at **Ariel University**.
+
+The system minimizes total passenger trip time (`DROPOFF − ASSIGN`) across arbitrary multi-story buildings by combining:
+- A **contract-validated** data layer & deterministic seed-based request generator
+- A **discrete-event physics simulator** (constant acceleration/deceleration, doors, stochastic boarding, person & weight capacity limits)
+- A **MicroPython-compatible marginal-cost allocator** (`smart_core.py`) running identically on both PC and a physical **Waveshare ESP32-S3-Zero** over WiFi (`HTTP + JSON`)
+- An interactive **Web GUI** featuring a 3-tower glass elevator race, live pedestrian visuals, time-of-day city lighting, custom elevator counts (`1–12`), and live ESP32 hardware integration
 
 ---
 
-## 🎬 Visual Showcase (הדגמת המערכת)
+## Live Demo
 
-> **טיפ להגשה ב-GitHub:** ניתן להקליט GIF קצר (10 שניות עם Win+Shift+R / ScreenToGif) של מרוץ 3 המגדלים ב-Web GUI או של נורית ה-ESP32-S3-Zero המהבהבת בזמן ההקצאה, לשמור אותו כ-`docs/assets/demo.gif`, ולבטל את ההערה בשורה למטה:
-> <!-- ![Smart Elevator 3-Tower Race Demo](docs/assets/demo.gif) -->
+![Smart Elevator Dispatch System — Web GUI Demo](docs/assets/gui_demo.gif)
 
-### מה כולל ממשק ה-Web GUI (`python -m src.gui`)
-- **מרוץ 3 מגדלי זכוכית במקביל (Elevator Race):** השוואה חיה של `Nearest` (כתום) מול `Round Robin` (טורקיז) מול `Smart DD` (סגול) — או הרצה חיה מול ה-**ESP32-S3-Zero** הפיזי (ירוק)!
-- **סצנת רחוב דינמית לפי שעת היום והעומס:** שמיים ותאורה משתנים (בוקר / צהריים / שקיעה / לילה עם כוכבים ופנסי רחוב), מכוניות, אוטובוסים והולכי רגל שצפיפותם משתנה לפי העומס (`Light` עד `Stress`).
-- **תצוגת פירים ודמויות נוסעים:** נוסעים ממתינים במסדרונות הקומות ונראים בתוך תאי הזכוכית המוארים של המעליות, שליטה במהירות (`1x`, `5x`, `10x`, `100x`, `1000x`, `Instant`), סרגל ציר זמן וייצוא `output.csv`.
-- **גנרי לחלוטין (4 בניינים מוכנים + תמיכה בכל `config.json`):** מגדל משרדים (`tower`), מגדל אקספרס (`example`), מגדל מגורים (`residential`) ובית חולים (`hospital`).
+### Interactive Web GUI Highlights (`python -m src.gui`)
+- **3-Tower Elevator Race:** Compare `Nearest` (Amber), `Round Robin` (Cyan), and `Smart DD` (Violet) side-by-side — or race your physical **ESP32-S3-Zero** (Emerald) over WiFi.
+- **Living City Backdrop:** Time-of-day sky & lighting (`Morning Rush`, `Midday`, `Evening Rush`, `Night`) with streetlamps, cars, buses, and walking pedestrians scaling dynamically with traffic load.
+- **Generic Building Support:** Ships with 4 contract-compliant buildings (`Office Tower`, `Ariel Express Tower`, `Sunset Residence`, `Ariel Medical Center`), supports dropping any `*.config.json` into `configs/`, and allows overriding elevator count (`1–12`) in Custom Settings.
+- **Full Playback Controls:** Virtual time multipliers (`1x`, `5x`, `10x`, `100x`, `1000x`, `Instant`), interactive timeline scrubber, live event log (`ASSIGN / PICKUP / DROPOFF`), ESP32 `/health` indicator, and one-click `output.csv` export.
 
 ---
 
-## 🏗 System Architecture (ארכיטקטורת המערכת)
+## System Architecture
 
 ```mermaid
 flowchart LR
@@ -39,25 +43,48 @@ flowchart LR
 
 ---
 
-## 📊 Key Results (תוצאות Benchmark וחומרה)
+## Benchmark & Hardware Results
 
-### השוואת אלגוריתמים (`configs/tower.config.json`, ממוצע של 20 הרצות: 4 דפוסי תנועה × 5 seeds)
+### 1. Algorithm Comparison (`configs/tower.config.json`)
+Averaged across **20 deterministic scenarios** per load (4 traffic patterns: `up_peak`, `down_peak`, `mixed`, `uniform` × 5 seeds). Lower average total time (`DROPOFF − ASSIGN`) is better.
 
-| עומס | `nearest` (זמן כולל) | `round_robin` (זמן כולל) | `smart` (זמן כולל) | שיפור `smart` מול הבסיס הטוב |
-|---|---:|---:|---:|---:|
-| **300 בקשות / 30 דקות** | 81.5s | 71.2s | **53.8s** | **-24.5%** (0 re-requests) |
-| **600 בקשות / 30 דקות** | 216.7s | 213.5s | **92.5s** | **-57.0%** |
+| Workload | `nearest` | `round_robin` | `smart` | Re-requests (`smart`) | Improvement vs Best Baseline |
+|---|---:|---:|---:|---:|---:|
+| **300 requests / 30 min** | 81.5s | 71.2s | **53.8s** | 0 | **−24.5%** |
+| **600 requests / 30 min** | 216.7s | 213.5s | **92.5s** | 0 | **−57.0%** |
 
-### אימות חומרה על Waveshare ESP32-S3-Zero (WiFi SoftAP `192.168.4.1`)
-- **111 קריאות `/allocate` בזמן אמת** הושלמו תוך **`4.31` שניות**.
-- **זמן תגובה ממוצע (RTT):** **`38.1ms`** (אחוזון 95: `53.1ms`, מקסימום: `57.6ms` << דרישת `500ms`).
-- **דיוק ודטרמיניסטיות:** **התאמה של 100% בייט-לבייט** בין `data/output_esp32.csv` (מהמיקרו-בקר) לבין `data/output_smart.csv` (מהמחשב).
+```mermaid
+xychart-beta
+    title "Average Total Trip Time (seconds) — Lower is Better"
+    x-axis ["300 reqs (Normal)", "600 reqs (Heavy)"]
+    y-axis "Avg Total Time (s)" 0 --> 240
+    bar "Nearest" [81.5, 216.7]
+    bar "Round Robin" [71.2, 213.5]
+    bar "Smart DD" [53.8, 92.5]
+```
+
+### 2. Physical Hardware Verification — Waveshare ESP32-S3-Zero (WiFi)
+Verified end-to-end on a physical **ESP32-S3-Zero** (MicroPython `v1.25.0`, 4MB Flash, 2MB PSRAM, 240MHz) running `esp32/firmware/main.py` + `smart_core.py` in SoftAP mode (`http://192.168.4.1`) against `configs/example.config.json` and `data/example_requests.csv` (**111 real-time `/allocate` HTTP+JSON calls** including re-requests):
+
+| Metric | Measured on ESP32-S3-Zero | Requirement (`SRS`) | Status |
+|---|---|---|---|
+| Average RTT latency | **38.1 ms** | `< 100 ms` (NFR-03) | Pass |
+| 95th percentile RTT (p95) | **53.1 ms** | `< 100 ms` | Pass |
+| Maximum RTT | **57.6 ms** | `< 500 ms` (Timeout) | Pass |
+| Total wall time (111 calls) | **4.31 s** | — | Pass |
+| `output_esp32.csv` vs `output_smart.csv` | **100% byte-for-byte identical** | Determinism (NFR-01) | Pass |
+
+#### ESP32 HTTP+JSON API Quick Reference ([docs/05_API.md](docs/05_API.md))
+- `GET /health` → `{"status": "ok", "elevators_loaded": 2}`
+- `POST /config` → Sends full `SimulationConfig` once at simulation start (`200 OK` / `400 Bad Request`)
+- `POST /allocate` → Sends `{"request": {...}, "states": [...]}` in real time; returns `{"request_id": "R1", "elevator_id": "E1"}` (`200` / `400` / `401` / `409` / `422`)
+- Optional `Authorization: Bearer <API_TOKEN>` authentication (`401 Unauthorized` when invalid)
 
 ---
 
-## 🚀 Quick Start (התקנה והרצה)
+## Quick Start
 
-### 1. הקמת סביבה והרצת כל הבדיקות (`pytest`)
+### 1. Install & Run Full Test Suite (`pytest`)
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\activate
@@ -65,66 +92,86 @@ pip install -r requirements.txt
 pytest
 ```
 
-### 2. הפעלת ה-Web GUI בדפדפן
+### 2. Launch the Web GUI
 ```powershell
 python -m src.gui
-# נפתח אוטומטית על http://127.0.0.1:8000
+# Opens automatically at http://127.0.0.1:8000
 ```
 
-### 3. הפעלת כלי ה-CLI (מחולל, סימולטור, Benchmark)
+### 3. Headless CLI (Generator, Simulator, Benchmark)
 ```powershell
-# יצירת קובץ בקשות דטרמיניסטי (seed)
+# Generate deterministic requests.csv from any SimulationConfig JSON
 python -m src.generator --config configs/example.config.json --num 100 --duration 600 --pattern up_peak --out data/requests.csv
 
-# הרצת סימולציה Headless עם האלגוריתם החכם
+# Run headless simulation with SmartCostAllocator
 python -m src.simulator --config configs/example.config.json --requests data/example_requests.csv --algo smart --out data/output_smart.csv
 
-# הרצת Benchmark מלא (4 דפוסים x 5 seeds)
+# Run full multi-seed, multi-pattern benchmark
 python -m src.benchmark --config configs/tower.config.json --num 300 --out data/benchmark.csv
 ```
 
-### 4. הרצה מול ה-ESP32-S3-Zero הפיזי דרך WiFi
-> מדריך צריבה והעלאה מלא נמצא ב-[esp32/firmware/README.md](esp32/firmware/README.md).
+### 4. Run Against Physical ESP32-S3-Zero over WiFi
+See the step-by-step MicroPython flashing & deployment guide in [esp32/firmware/README.md](esp32/firmware/README.md).
 ```powershell
-# לאחר חיבור המחשב ל-WiFi של הלוח (ESP32-Elevator -> 192.168.4.1):
+# Connect PC WiFi to ESP32-Elevator (SoftAP IP: 192.168.4.1), then run:
 python -m src.simulator --config configs/example.config.json --requests data/example_requests.csv --algo esp32 --esp32-url http://192.168.4.1 --out data/output_esp32.csv
 ```
 
 ---
 
-## 📁 Project Structure (מבנה הפרויקט)
+## Assignment Compliance Matrix (Ex3 — All 12 ToDo Items)
+
+| # | Ex3 Requirement | Implementation & Evidence | Status |
+|---|---|---|---|
+| 1 | Construct a repository | Modular structure, `.gitignore`, `pytest.ini`, `requirements.txt` | Done |
+| 2 | Define the optimization problem | Formal mathematical model in [docs/04_EDD.md](docs/04_EDD.md) §3 | Done |
+| 3 | High-level design (PC + ESP32) | [docs/03_SDD.md](docs/03_SDD.md) & [docs/05_API.md](docs/05_API.md) | Done |
+| 4 | Low-level design (classes & methods) | [docs/04_EDD.md](docs/04_EDD.md) & `src/` modules | Done |
+| 5 | Design the allocation method | `SmartCostAllocator` + MicroPython `smart_core.py` (`nearest`, `round_robin` baselines) | Done |
+| 6 | Simulation parameters in JSON | [CONTRACT.md](CONTRACT.md), JSON Schema & all 8 §13 rules in `src/models/` | Done |
+| 7 | Time-based requests & auto-generator | Deterministic `RequestGenerator` in `src/generator/` | Done |
+| 8 | Complete Building Simulation + GUI | Physics `Simulator` (`src/simulator/`) + 3-Tower Web GUI (`src/gui/`) | Done |
+| 9 | Define a testing strategy | [docs/06_STP_STD.md](docs/06_STP_STD.md) + 67 automated `pytest` tests (`tests/`) | Done |
+| 10 | Simulator `output.csv` format | Contract-compliant `ASSIGN / PICKUP / DROPOFF` + re-request metrics | Done |
+| 11 | ESP32 microcontroller over WiFi | `esp32/firmware/` + `ESP32HttpAllocator` verified on ESP32-S3-Zero | Done |
+| 12 | Conclude & summarize results | [docs/07_REPORT.md](docs/07_REPORT.md) + Benchmark & Hardware metrics | Done |
+
+---
+
+## Project Structure
 
 ```text
 ESP32_Elevator_Dispatch/
-├── README.md                         # מדריך הפרויקט ותקציר תוצאות
-├── CONTRACT.md                       # החוזה הכיתתי המחייב (JSON Schema + CSV + §13)
-├── pytest.ini                        # הגדרות הרצת pytest
-├── requirements.txt                  # תלויות Python (jsonschema, requests, pytest)
-├── configs/                          # קובצי סכמה ובניינים לדוגמה (office, express, residential, hospital)
-├── data/                             # קובצי בקשות, פלטים ותוצאות benchmark
-├── docs/                             # מסמכי הנדסת תוכנה מלאים (SOW, SRS, SDD, EDD, API, STP/STD, REPORT, TODO)
-├── esp32/firmware/                   # קושחת MicroPython ל-ESP32-S3-Zero (HTTP+JSON, SoftAP/STA, LED)
+├── README.md                         # Project overview, demo, benchmarks & quick start
+├── CONTRACT.md                       # Shared class JSON & CSV contract (Schema + §13 rules)
+├── pytest.ini                        # Pytest configuration (pythonpath = .)
+├── requirements.txt                  # Python dependencies (jsonschema, requests, pytest)
+├── configs/                          # JSON Schema + 4 building configs (office, express, residential, hospital)
+├── data/                             # Sample requests, simulation outputs & benchmark CSVs
+├── docs/                             # Engineering docs (SOW, SRS, SDD, EDD, API, STP/STD, REPORT, TODO)
+│   └── assets/gui_demo.gif           # Web GUI animated showcase
+├── esp32/firmware/                   # MicroPython firmware for ESP32-S3-Zero (HTTP+JSON, SoftAP/STA, RGB LED)
 ├── src/
-│   ├── models/                       # ישויות נתונים, ולידציית Schema + 8 כללי §13, וקריאת/כתיבת CSV
-│   ├── generator/                    # מחולל בקשות דטרמיניסטי מבוסס seed
-│   ├── simulator/                    # מנוע סימולציה פיזיקלי (תאוצה/מהירות/דלתות/משקל) ומדדים
-│   ├── algorithms/                   # ממשק Allocator, nearest, round_robin, smart + smart_core, ו-ESP32HttpAllocator
-│   ├── gui/                          # שרת Web GUI מקומי (HTTP + HTML5 Canvas + סצנת רחוב חיה)
-│   └── benchmark.py                  # כלי השוואת אלגוריתמים רב-תרחישי
-└── tests/                            # 66 בדיקות אוטומטיות (Unit + Integration + Mock ESP32 + GUI)
+│   ├── models/                       # Dataclasses, JSON Schema + §13 validator, CSV I/O
+│   ├── generator/                    # Seed-deterministic traffic request generator
+│   ├── simulator/                    # Discrete-event physics engine, elevator state machine & metrics
+│   ├── algorithms/                   # Allocator ABC, nearest, round_robin, smart + smart_core, ESP32HttpAllocator
+│   ├── gui/                          # Local HTTP server + 3-Tower Canvas & living city Web GUI
+│   └── benchmark.py                  # Multi-seed, multi-pattern benchmark harness
+└── tests/                            # 67 automated unit & integration tests (models, physics, sim, smart, ESP32, GUI)
 ```
 
 ---
 
-## 📚 Engineering Documentation (מסמכי הפרויקט)
+## Engineering Documentation
 
-- [CONTRACT.md](CONTRACT.md) — החוזה המשותף (JSON Schema, `requests.csv`, `output.csv`, ו-8 כללי §13)
-- [docs/01_SOW.md](docs/01_SOW.md) — היקף עבודה, תוצרים ואבני דרך
-- [docs/02_SRS.md](docs/02_SRS.md) — דרישות פונקציונליות ולא-פונקציונליות, Use Cases ודיאגרמות פעילות
-- [docs/03_SDD.md](docs/03_SDD.md) — ארכיטקטורת מערכת, רכיבים ופריסה
-- [docs/04_EDD.md](docs/04_EDD.md) — תכנון מפורט, ניסוח מתמטי פורמלי, נוסחאות פיזיקה ואלגוריתם
-- [docs/05_API.md](docs/05_API.md) — ממשק Python (`Allocator`) וממשק HTTP+JSON ל-ESP32
-- [docs/06_STP_STD.md](docs/06_STP_STD.md) — תוכנית בדיקות, תרחישים ומטריצת עקיבות
-- [docs/07_REPORT.md](docs/07_REPORT.md) — **דוח מסכם**, ניתוח תוצאות Benchmark ואימות חומרת ESP32-S3-Zero
-- [docs/TODO.md](docs/TODO.md) — טבלת מעקב השלמת כל 12 סעיפי המטלה
-- [esp32/firmware/README.md](esp32/firmware/README.md) — מדריך צריבה והפעלה ל-Waveshare ESP32-S3-Zero
+- [CONTRACT.md](CONTRACT.md) — Shared JSON Schema, `requests.csv`, `output.csv`, and §13 validation rules
+- [docs/01_SOW.md](docs/01_SOW.md) — Statement of Work, deliverables & acceptance criteria
+- [docs/02_SRS.md](docs/02_SRS.md) — Software Requirements Specification, Use Cases & activity diagrams
+- [docs/03_SDD.md](docs/03_SDD.md) — System Design Document & deployment architecture
+- [docs/04_EDD.md](docs/04_EDD.md) — Engineering Design Document (formal optimization model, kinematics, algorithms)
+- [docs/05_API.md](docs/05_API.md) — Python `Allocator` interface & ESP32 HTTP+JSON API specification
+- [docs/06_STP_STD.md](docs/06_STP_STD.md) — Software Test Plan, Test Descriptions & Traceability Matrix
+- [docs/07_REPORT.md](docs/07_REPORT.md) — Final Report, benchmark analysis & ESP32-S3-Zero hardware verification
+- [docs/TODO.md](docs/TODO.md) — Project checklist across all 12 Ex3 tasks
+- [esp32/firmware/README.md](esp32/firmware/README.md) — Waveshare ESP32-S3-Zero MicroPython flashing & WiFi guide

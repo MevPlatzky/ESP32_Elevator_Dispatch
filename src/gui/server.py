@@ -26,17 +26,61 @@ def list_config_files() -> list[str]:
     return sorted(p.name for p in CONFIGS_DIR.glob("*.config.json"))
 
 
-def _resolve_config(config_name: str, seed_override: int | None) -> SimulationConfig:
+def _resolve_config(
+    config_name: str,
+    seed_override: int | None,
+    num_elevators: int | None = None,
+) -> SimulationConfig:
     safe_name = Path(config_name).name
     cfg_path = CONFIGS_DIR / safe_name
     if not cfg_path.is_file():
         raise FileNotFoundError(f"Config file '{safe_name}' not found in configs/.")
     cfg = load_config(cfg_path)
+    raw = cfg.to_dict()
+    changed = False
+
     if seed_override is not None:
-        raw = cfg.to_dict()
         raw["seed"] = int(seed_override)
-        cfg = validate_config(raw)
-    return cfg
+        changed = True
+
+    if num_elevators is not None:
+        target = max(1, min(12, int(num_elevators)))
+        existing = list(raw["building"]["elevators"])
+        b_floors = raw["building"]["floors"]
+        all_floors = list(cfg.building.floors.floors)
+
+        if target <= len(existing):
+            chosen = existing[:target]
+            # Guarantee at least one elevator serves all building floors so Rule 6 always holds.
+            chosen[0] = {**chosen[0], "floors": b_floors}
+            if chosen[0]["initial_floor"] not in all_floors:
+                chosen[0]["initial_floor"] = all_floors[0]
+        else:
+            chosen = list(existing)
+            template = {**existing[0], "floors": b_floors}
+            used_ids = {e["id"] for e in chosen}
+            next_num = len(chosen) + 1
+            while len(chosen) < target:
+                eid = f"E{next_num}"
+                while eid in used_ids:
+                    next_num += 1
+                    eid = f"E{next_num}"
+                used_ids.add(eid)
+                # Stagger initial floor cleanly across the building
+                idx = int(((len(chosen)) * (len(all_floors) - 1)) / max(1, target - 1))
+                chosen.append(
+                    {
+                        **template,
+                        "id": eid,
+                        "initial_floor": all_floors[idx],
+                    }
+                )
+                next_num += 1
+
+        raw["building"]["elevators"] = chosen
+        changed = True
+
+    return validate_config(raw) if changed else cfg
 
 
 def _simulate_with_frames(
@@ -128,6 +172,8 @@ def run_simulation_payload(payload: dict[str, Any]) -> dict[str, Any]:
     pattern = str(payload.get("pattern", "up_peak"))
     seed_raw = payload.get("seed")
     seed_override = int(seed_raw) if seed_raw not in (None, "") else None
+    elev_raw = payload.get("num_elevators")
+    num_elevators = int(elev_raw) if elev_raw not in (None, "") else None
 
     algo_left = str(payload.get("algo_left", "smart"))
     algo_right = payload.get("algo_right")
@@ -142,7 +188,7 @@ def run_simulation_payload(payload: dict[str, Any]) -> dict[str, Any]:
     esp32_url = payload.get("esp32_url")
     esp32_token = payload.get("esp32_token")
 
-    config = _resolve_config(config_name, seed_override)
+    config = _resolve_config(config_name, seed_override, num_elevators=num_elevators)
     reqs = generate_requests(
         config,
         num_requests=num_requests,
