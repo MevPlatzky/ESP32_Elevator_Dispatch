@@ -122,36 +122,18 @@ python -m src.simulator --config configs/example.config.json --requests data/exa
 
 ---
 
-## Assignment Compliance Matrix (Ex3 — All 12 ToDo Items)
-
-| # | Ex3 Requirement | Implementation & Evidence | Status |
-|---|---|---|---|
-| 1 | Construct a repository | Modular structure, `.gitignore`, `pytest.ini`, `requirements.txt` | Done |
-| 2 | Define the optimization problem | Formal mathematical model in [docs/04_EDD.md](docs/04_EDD.md) §3 | Done |
-| 3 | High-level design (PC + ESP32) | [docs/03_SDD.md](docs/03_SDD.md) & [docs/05_API.md](docs/05_API.md) | Done |
-| 4 | Low-level design (classes & methods) | [docs/04_EDD.md](docs/04_EDD.md) & `src/` modules | Done |
-| 5 | Design the allocation method | `SmartCostAllocator` + MicroPython `smart_core.py` (`nearest`, `round_robin` baselines) | Done |
-| 6 | Simulation parameters in JSON | [CONTRACT.md](CONTRACT.md), JSON Schema & all 8 §13 rules in `src/models/` | Done |
-| 7 | Time-based requests & auto-generator | Deterministic `RequestGenerator` in `src/generator/` | Done |
-| 8 | Complete Building Simulation + GUI | Physics `Simulator` (`src/simulator/`) + 3-Tower Web GUI (`src/gui/`) | Done |
-| 9 | Define a testing strategy | [docs/06_STP_STD.md](docs/06_STP_STD.md) + 67 automated `pytest` tests (`tests/`) | Done |
-| 10 | Simulator `output.csv` format | Contract-compliant `ASSIGN / PICKUP / DROPOFF` + re-request metrics | Done |
-| 11 | ESP32 microcontroller over WiFi | `esp32/firmware/` + `ESP32HttpAllocator` verified on ESP32-S3-Zero | Done |
-| 12 | Conclude & summarize results | [docs/07_REPORT.md](docs/07_REPORT.md) + Benchmark & Hardware metrics | Done |
-
----
-
 ## Project Structure
 
 ```text
 ESP32_Elevator_Dispatch/
 ├── README.md                         # Project overview, demo, benchmarks & quick start
+├── README.he.md                      # Hebrew version of README
 ├── CONTRACT.md                       # Shared class JSON & CSV contract (Schema + §13 rules)
 ├── pytest.ini                        # Pytest configuration (pythonpath = .)
 ├── requirements.txt                  # Python dependencies (jsonschema, requests, pytest)
 ├── configs/                          # JSON Schema + 4 building configs (office, express, residential, hospital)
 ├── data/                             # Sample requests, simulation outputs & benchmark CSVs
-├── docs/                             # Engineering docs (SOW, SRS, SDD, EDD, API, STP/STD, REPORT, TODO)
+├── docs/                             # Engineering docs (SOW, SRS, SDD, EDD, API, STP/STD, REPORT)
 │   └── assets/gui_demo.gif           # Web GUI animated showcase
 ├── esp32/firmware/                   # MicroPython firmware for ESP32-S3-Zero (HTTP+JSON, SoftAP/STA, RGB LED)
 ├── src/
@@ -176,5 +158,4 @@ ESP32_Elevator_Dispatch/
 - [docs/05_API.md](docs/05_API.md) — Python `Allocator` interface & ESP32 HTTP+JSON API specification
 - [docs/06_STP_STD.md](docs/06_STP_STD.md) — Software Test Plan, Test Descriptions & Traceability Matrix
 - [docs/07_REPORT.md](docs/07_REPORT.md) — Final Report, benchmark analysis & ESP32-S3-Zero hardware verification
-- [docs/TODO.md](docs/TODO.md) — Project checklist across all 12 Ex3 tasks
 - [esp32/firmware/README.md](esp32/firmware/README.md) — Waveshare ESP32-S3-Zero MicroPython flashing & WiFi guide

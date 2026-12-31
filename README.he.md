@@ -122,25 +122,6 @@ python -m src.simulator --config configs/example.config.json --requests data/exa
 
 ---
 
-## מטריצת עמידה בדרישות המטלה (Ex3 — כל 12 הסעיפים)
-
-| # | דרישה במטלה | מימוש ותיעוד בפרויקט | סטטוס |
-|---|---|---|---|
-| 1 | הקמת Repository | מבנה מודולרי, `.gitignore`, `pytest.ini`, `requirements.txt` | הושלם |
-| 2 | הגדרת בעיית האופטימיזציה | ניסוח מתמטי פורמלי ב-[docs/04_EDD.md](docs/04_EDD.md) §3 | הושלם |
-| 3 | תכנון High-Level (PC + ESP32) | [docs/03_SDD.md](docs/03_SDD.md) ו-[docs/05_API.md](docs/05_API.md) | הושלם |
-| 4 | תכנון Low-Level (מחלקות ומתודות) | [docs/04_EDD.md](docs/04_EDD.md) ומודולי `src/` | הושלם |
-| 5 | תכנון ומימוש שיטת ההקצאה | `SmartCostAllocator` + ליבת MicroPython `smart_core.py` (+ `nearest`, `round_robin`) | הושלם |
-| 6 | פרמטרי סימולציה בפורמט JSON | [CONTRACT.md](CONTRACT.md), JSON Schema וכל 8 כללי §13 ב-`src/models/` | הושלם |
-| 7 | רשימת בקשות מבוססת זמן ומחולל אוטומטי | `RequestGenerator` דטרמיניסטי ב-`src/generator/` | הושלם |
-| 8 | סימולטור בניין מלא + GUI | מנוע פיזיקלי (`src/simulator/`) + ממשק Web GUI של 3 מגדלים (`src/gui/`) | הושלם |
-| 9 | אסטרטגיית בדיקות | [docs/06_STP_STD.md](docs/06_STP_STD.md) + 67 בדיקות `pytest` אוטומטיות (`tests/`) | הושלם |
-| 10 | פורמט פלט הסימולטור (`output.csv`) | `ASSIGN / PICKUP / DROPOFF` לפי החוזה + איחוד re-requests | הושלם |
-| 11 | מימוש על מיקרו-בקר ESP32 מעל WiFi | `esp32/firmware/` + `ESP32HttpAllocator` מאומת על ESP32-S3-Zero | הושלם |
-| 12 | סיכום המטלה והתוצאות | [docs/07_REPORT.md](docs/07_REPORT.md) + מדדי Benchmark וחומרה | הושלם |
-
----
-
 ## מבנה הפרויקט
 
 ```text
@@ -152,7 +133,7 @@ ESP32_Elevator_Dispatch/
 ├── requirements.txt                  # תלויות Python (jsonschema, requests, pytest)
 ├── configs/                          # JSON Schema + 4 בניינים (office, express, residential, hospital)
 ├── data/                             # בקשות לדוגמה, פלטי סימולציה ותוצאות benchmark
-├── docs/                             # תיעוד הנדסי מלא (SOW, SRS, SDD, EDD, API, STP/STD, REPORT, TODO)
+├── docs/                             # תיעוד הנדסי מלא (SOW, SRS, SDD, EDD, API, STP/STD, REPORT)
 │   └── assets/gui_demo.gif           # הדגמת GIF של ממשק ה-Web GUI
 ├── esp32/firmware/                   # קושחת MicroPython ל-ESP32-S3-Zero (HTTP+JSON, SoftAP/STA, RGB LED)
 ├── src/
@@ -177,5 +158,4 @@ ESP32_Elevator_Dispatch/
 - [docs/05_API.md](docs/05_API.md) — ממשק Python (`Allocator`) וממשק HTTP+JSON ל-ESP32
 - [docs/06_STP_STD.md](docs/06_STP_STD.md) — תוכנית בדיקות, תרחישים ומטריצת עקיבות
 - [docs/07_REPORT.md](docs/07_REPORT.md) — דוח מסכם, ניתוח Benchmark ואימות חומרת ESP32-S3-Zero
-- [docs/TODO.md](docs/TODO.md) — רשימת מעקב השלמת כל 12 סעיפי המטלה
 - [esp32/firmware/README.md](esp32/firmware/README.md) — מדריך צריבה והפעלה ל-Waveshare ESP32-S3-Zero
