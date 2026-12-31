@@ -72,6 +72,33 @@ class TestSmartAllocator(unittest.TestCase):
         alloc._sync([ElevatorState(chosen, 20.0, 12, [])])
         self.assertEqual(alloc._assigned[chosen], [])
 
+    def test_sync_drops_rejected_passenger_when_persons_zero(self) -> None:
+        alloc = SmartCostAllocator()
+        alloc.initialize(self.example_cfg)
+        alloc._assigned["E1"] = [["R1", 0, 12, "waiting"]]
+        # src (0) left queue, dst (12) is still in queue for someone else, but persons == 0
+        alloc._sync([ElevatorState("E1", 5.0, 2, [12], persons=0)])
+        self.assertEqual(alloc._assigned["E1"], [])
+
+    def test_marginal_cost_penalizes_induced_overflow(self) -> None:
+        p = {
+            "v": 1.0,
+            "a": 0.5,
+            "door_open": 1.0,
+            "door_close": 1.0,
+            "board": 1.0,
+            "max_persons": 1,
+        }
+        # Existing passenger waits at floor 5 -> 10; new passenger boards earlier at 0 -> 10
+        # causing the existing passenger at floor 5 to overflow capacity.
+        cost_with_penalty = smart_core.marginal_cost(
+            0, 1, 0.0, [("W1", 5, 10)], [], ("N1", 0, 10), p, overflow_penalty=120.0
+        )
+        cost_no_penalty = smart_core.marginal_cost(
+            0, 1, 0.0, [("W1", 5, 10)], [], ("N1", 0, 10), p, overflow_penalty=0.0
+        )
+        self.assertAlmostEqual(cost_with_penalty - cost_no_penalty, 120.0, places=6)
+
     def test_prefers_idle_express_over_busy_local(self) -> None:
         alloc = SmartCostAllocator()
         alloc.initialize(self.example_cfg)

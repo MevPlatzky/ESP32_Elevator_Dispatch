@@ -282,6 +282,12 @@ def validate_elevator_state(
         raise ContractValidationError(
             f"ElevatorState floor ({state.floor}) is not in elevator '{state.elevator_id}' floors."
         )
+    invalid_queue = [f for f in state.queue if f not in elevator.floors]
+    if invalid_queue:
+        raise ContractValidationError(
+            f"ElevatorState queue contains unserved floors {invalid_queue} "
+            f"for elevator '{state.elevator_id}'."
+        )
     return state
 
 

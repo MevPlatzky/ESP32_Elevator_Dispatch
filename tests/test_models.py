@@ -198,6 +198,10 @@ class TestMessagesAndRules(unittest.TestCase):
         with self.assertRaises(ContractValidationError):
             validate_elevator_state(bad_id, self.config)
 
+        bad_queue = ElevatorState(elevator_id="E2", time_s=5.0, floor=10, queue=[12, 3])
+        with self.assertRaises(ContractValidationError):
+            validate_elevator_state(bad_queue, self.config)
+
 
 class TestCsvIo(unittest.TestCase):
     def setUp(self) -> None:
@@ -206,15 +210,17 @@ class TestCsvIo(unittest.TestCase):
     def test_requests_csv_round_trip(self) -> None:
         requests = [
             Request("R2", 9.85, 0, 12),
-            Request("R1", 3.10, 0, 7),
+            Request("R1b", 3.10, 0, 8),
+            Request("R1a", 3.10, 0, 7),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "requests.csv"
             write_requests_csv(requests, path)
             loaded = read_requests_csv(path, self.config)
-            self.assertEqual([r.request_id for r in loaded], ["R1", "R2"])
+            self.assertEqual([r.request_id for r in loaded], ["R1a", "R1b", "R2"])
             self.assertAlmostEqual(loaded[0].time_s, 3.10)
-            self.assertAlmostEqual(loaded[1].time_s, 9.85)
+            self.assertAlmostEqual(loaded[1].time_s, 3.10)
+            self.assertAlmostEqual(loaded[2].time_s, 9.85)
 
     def test_output_csv_round_trip(self) -> None:
         events = [

@@ -113,7 +113,7 @@ def simulate_route(floor, direction, t, waiting, riders, p):
 
 
 def marginal_cost(floor, direction, t, waiting, riders, new, p, overflow_penalty=120.0):
-    base_comp, _ = simulate_route(floor, direction, t, waiting, riders, p)
+    base_comp, base_overflow = simulate_route(floor, direction, t, waiting, riders, p)
     new_wait = list(waiting)
     new_wait.append(new)
     with_comp, overflow = simulate_route(floor, direction, t, new_wait, riders, p)
@@ -130,8 +130,12 @@ def marginal_cost(floor, direction, t, waiting, riders, new, p, overflow_penalty
         with_sum += val
 
     cost = with_sum - base_sum - t
-    if overflow.get(new_pid):
-        cost += overflow_penalty
+    extra_overflows = 0
+    for pid in overflow:
+        if not base_overflow.get(pid):
+            extra_overflows += 1
+    if extra_overflows > 0:
+        cost += overflow_penalty * extra_overflows
     return cost
 
 

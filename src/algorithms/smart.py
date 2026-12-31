@@ -41,18 +41,22 @@ class SmartCostAllocator(Allocator):
             if entries is None:
                 continue
             q = set(st.queue)
+            if not q:
+                self._assigned[st.elevator_id] = []
+                continue
+            has_riders = st.persons is None or st.persons > 0
             updated: list[list] = []
             for entry in entries:
                 _pid, src, dst, status = entry
                 if status == "waiting":
                     if src not in q:
-                        entry[3] = "riding"
-                        if dst in q:
+                        if dst in q and has_riders:
+                            entry[3] = "riding"
                             updated.append(entry)
                     else:
                         updated.append(entry)
                 else:
-                    if dst in q:
+                    if dst in q and has_riders:
                         updated.append(entry)
             self._assigned[st.elevator_id] = updated
 

@@ -23,10 +23,11 @@ pytest
 ## Project Structure (מבנה הפרויקט)
 
 ```text
-Ass.3/
+ESP32_Elevator_Dispatch/
 ├── README.md                  # מדריך הפרויקט
 ├── CONTRACT.md                # חוזה ה-JSON וה-CSV המשותף
-├── docs/                      # מסמכי הנדסת תוכנה (SOW, SRS, SDD, EDD, API, STP/STD)
+├── pytest.ini                 # הגדרות הרצת pytest
+├── docs/                      # מסמכי הנדסת תוכנה (00_ASSIGNMENT, SOW, SRS, SDD, EDD, API, STP/STD, TODO)
 ├── configs/                   # קובצי קונפיגורציה לדוגמה (config.json)
 ├── data/                      # פלטי סימולציה ובקשות (requests.csv, output.csv)
 ├── src/
@@ -44,6 +45,7 @@ Ass.3/
 ## Engineering Documentation (מסמכי תכנון)
 
 כלל מסמכי האפיון, הארכיטקטורה והבדיקות נמצאים בתיקיית `docs/`:
+- [00_ASSIGNMENT.md](docs/00_ASSIGNMENT.md) — מסמך המטלה המקורי (Ex3) ו-12 סעיפי ה-ToDo
 - [01_SOW.md](docs/01_SOW.md) — היקף עבודה, תוצרים ואבני דרך
 - [02_SRS.md](docs/02_SRS.md) — דרישות מערכת, Use Cases ודיאגרמות פעילות
 - [03_SDD.md](docs/03_SDD.md) — ארכיטקטורת מערכת, רכיבים ופריסה
