@@ -4,7 +4,6 @@
 
 ![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)
 ![MicroPython](https://img.shields.io/badge/ESP32--S3--Zero-MicroPython%20v1.25-00979D?logo=espressif&logoColor=white)
-![Tests](https://img.shields.io/badge/pytest-67%20passed-10b981)
 ![Contract](https://img.shields.io/badge/CONTRACT.md-100%25%20Compliant-8b5cf6)
 
 An end-to-end **real-time (online) Destination Dispatch** smart elevator allocation system built for **Assignment 3 (Ex3)** in *Introduction to Software Engineering (OOP / OOD)* at **Ariel University**.
