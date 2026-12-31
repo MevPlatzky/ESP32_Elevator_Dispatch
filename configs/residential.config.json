@@ -1,0 +1,41 @@
+{
+  "seed": 42,
+  "building": {
+    "name": "Sunset Residence",
+    "address": "12 HaEla Blvd, Ariel",
+    "floors": { "min": -1, "max": 14 },
+    "metadata": {
+      "building_type": "residential",
+      "lobby_floor": 0,
+      "occupants": 320,
+      "timezone": "Asia/Jerusalem",
+      "notes": "Mid-rise residential tower with basement parking and 2 passenger elevators"
+    },
+    "elevators": [
+      {
+        "id": "E1",
+        "floors": { "min": -1, "max": 14 },
+        "initial_floor": 0,
+        "max_weight_kg": 800,
+        "max_persons": 10,
+        "door_open_s": 2.0,
+        "door_close_s": 2.4,
+        "max_speed_floors_per_s": 0.9,
+        "acceleration_floors_per_s2": 0.35,
+        "boarding_time_s": { "mean": 1.3, "std": 0.3, "min": 0.4 }
+      },
+      {
+        "id": "E2",
+        "floors": { "min": -1, "max": 14 },
+        "initial_floor": 7,
+        "max_weight_kg": 800,
+        "max_persons": 10,
+        "door_open_s": 2.0,
+        "door_close_s": 2.4,
+        "max_speed_floors_per_s": 0.9,
+        "acceleration_floors_per_s2": 0.35,
+        "boarding_time_s": { "mean": 1.3, "std": 0.3, "min": 0.4 }
+      }
+    ]
+  }
+}

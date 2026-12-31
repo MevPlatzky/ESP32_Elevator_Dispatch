@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Elevator Dispatch System — Ex3</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="tod-morning">
+  <canvas id="city-bg-canvas" class="city-bg-canvas" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <div class="nav-left">
+      <button id="nav-overview" class="nav-tab active" type="button">Overview</button>
+      <button id="nav-simulation" class="nav-tab" type="button">Simulation</button>
+      <button id="btn-guide" class="nav-tab" type="button">Guide</button>
+    </div>
+
+    <div class="nav-right">
+      <button id="btn-esp-health" class="status-pill" title="Ping physical ESP32-S3-Zero (GET /health)">
+        <span id="esp-dot" class="dot dot-idle"></span>
+        <span id="esp-status-text">SYSTEM READY</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="error-banner" class="banner banner-error hidden"></div>
+
+  <!-- VIEW 1: OVERVIEW / HERO WELCOME -->
+  <main id="home-view" class="home-view">
+    <div class="home-grid">
+      <section class="hero-card">
+        <div class="uni-header">
+          <div class="uni-crest" aria-hidden="true">AU</div>
+          <div>
+            <div class="uni-title">ARIEL UNIVERSITY · Computer Science</div>
+            <div class="uni-sub">Intro to Software Engineering (OOP, OOD) · Ex3</div>
+          </div>
+        </div>
+
+        <div class="hero-badge">🏆 EX3: END-TO-END ALLOCATION SIMULATOR</div>
+        <h1 class="hero-title">SMART ELEVATOR<br />DISPATCH SYSTEM</h1>
+        <p class="hero-desc">
+          Real-time Destination Dispatch optimization minimizing total trip time (<code>DROPOFF − ASSIGN</code>).
+          Race <strong>Nearest</strong>, <strong>Round Robin</strong>, and <strong>Smart DD</strong> side-by-side — or dispatch live on your physical <strong>ESP32-S3-Zero</strong> over WiFi.
+        </p>
+
+        <div class="hero-actions">
+          <button id="btn-launch-race" class="cta-primary" type="button">
+            <span>🚀 LAUNCH 3-TOWER ELEVATOR RACE</span>
+            <span class="cta-arrow">→</span>
+          </button>
+
+          <button id="btn-launch-esp32" class="cta-secondary" type="button">
+            <span>📡 ESP32-S3-ZERO HARDWARE MODE</span>
+            <span class="chip-wifi">WiFi 192.168.4.1</span>
+          </button>
+
+          <button id="btn-launch-custom" class="cta-secondary" type="button">
+            <span>⚙ CUSTOM BUILDING, LOAD &amp; TIME OF DAY</span>
+            <span class="cta-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="algo-mini-grid">
+          <div class="algo-mini">
+            <span class="mini-dot dot-amber"></span>
+            <div>
+              <strong>Nearest</strong>
+              <span>Closest Car Baseline</span>
+            </div>
+          </div>
+          <div class="algo-mini">
+            <span class="mini-dot dot-cyan"></span>
+            <div>
+              <strong>Round Robin</strong>
+              <span>Cyclic Distribution</span>
+            </div>
+          </div>
+          <div class="algo-mini">
+            <span class="mini-dot dot-violet"></span>
+            <div>
+              <strong>Smart DD</strong>
+              <span>Marginal Cost Optimal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architectural 3-Tower Glass Skyline Preview -->
+      <section class="skyline-preview" aria-hidden="true">
+        <div class="preview-tower tower-amber">
+          <div class="preview-label label-amber">
+            <strong>TOWER 1: NEAREST</strong>
+            <span>Closest Car Baseline</span>
+          </div>
+          <div class="preview-glass">
+            <div class="preview-shaft"><div class="preview-cab cab-amber cab-1"></div></div>
+            <div class="preview-shaft"><div class="preview-cab cab-amber cab-2"></div></div>
+          </div>
+        </div>
+
+        <div class="preview-tower tower-cyan">
+          <div class="preview-label label-cyan">
+            <strong>TOWER 2: ROUND ROBIN</strong>
+            <span>Cyclic Assignment</span>
+          </div>
+          <div class="preview-glass tall">
+            <div class="preview-shaft"><div class="preview-cab cab-cyan cab-3"></div></div>
+            <div class="preview-shaft"><div class="preview-cab cab-cyan cab-4"></div></div>
+          </div>
+        </div>
+
+        <div class="preview-tower tower-violet">
+          <div class="preview-label label-violet">
+            <strong>TOWER 3: SMART DD</strong>
+            <span>Destination Dispatch</span>
+          </div>
+          <div class="preview-glass">
+            <div class="preview-shaft"><div class="preview-cab cab-violet cab-5"></div></div>
+            <div class="preview-shaft"><div class="preview-cab cab-violet cab-6"></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- VIEW 2: SIMULATION ARENA -->
+  <section id="sim-view" class="sim-view hidden">
+    <div class="sim-controls-card">
+      <div class="controls-row">
+        <label class="ctrl-field">
+          <span>Building</span>
+          <select id="cfg-select"></select>
+        </label>
+
+        <label class="ctrl-field">
+          <span>Time of Day</span>
+          <select id="tod-select">
+            <option value="morning">🌅 Morning Rush (08:30 · Up-Peak)</option>
+            <option value="midday">☀️ Midday / Lunch (13:00 · Mixed)</option>
+            <option value="evening">🌆 Evening Rush (17:30 · Down-Peak)</option>
+            <option value="night">🌙 Night / Quiet (22:00 · Uniform)</option>
+          </select>
+        </label>
+
+        <label class="ctrl-field">
+          <span>Traffic Load</span>
+          <select id="load-select">
+            <option value="50">Light (50 passengers)</option>
+            <option value="100" selected>Normal (100 passengers)</option>
+            <option value="200">Heavy (200 passengers)</option>
+            <option value="350">Stress Test (350 passengers)</option>
+          </select>
+        </label>
+
+        <label class="ctrl-field">
+          <span>Race Mode</span>
+          <select id="mode-select">
+            <option value="race3" selected>3-Tower Race (Nearest · RR · Smart)</option>
+            <option value="smart_vs_nearest">2-Tower (Smart vs Nearest)</option>
+            <option value="esp32_vs_nearest">Hardware Race (ESP32 vs Nearest)</option>
+            <option value="esp32_solo">Hardware Solo (ESP32-S3-Zero)</option>
+          </select>
+        </label>
+
+        <div class="ctrl-buttons">
+          <button id="btn-toggle-adv" class="btn btn-glass" type="button" title="Seed, Window & ESP32 URL">⚙</button>
+          <button id="btn-run" class="btn btn-run" type="button">▶ Run Race</button>
+        </div>
+      </div>
+
+      <div id="advanced-drawer" class="advanced-drawer hidden">
+        <label class="ctrl-field">
+          <span>Exact Requests</span>
+          <input id="num-requests" type="number" min="1" max="1000" value="100" />
+        </label>
+        <label class="ctrl-field">
+          <span>Window (s)</span>
+          <input id="duration-s" type="number" min="10" max="7200" value="400" />
+        </label>
+        <label class="ctrl-field">
+          <span>Random Seed</span>
+          <input id="seed-input" type="number" value="42" />
+        </label>
+        <label class="ctrl-field ctrl-wide">
+          <span>ESP32 URL</span>
+          <input id="esp32-url" type="text" value="http://192.168.4.1" spellcheck="false" />
+        </label>
+      </div>
+    </div>
+
+    <div id="playback-bar" class="playback-bar hidden">
+      <div class="playback-group">
+        <button id="btn-play" class="btn btn-emerald" disabled>Pause</button>
+        <button id="btn-reset" class="btn btn-glass" disabled title="Restart playback">↺</button>
+        <div class="speed-group" role="group" aria-label="Speed">
+          <button class="btn-speed" data-speed="1">1x</button>
+          <button class="btn-speed" data-speed="5">5x</button>
+          <button class="btn-speed active" data-speed="10">10x</button>
+          <button class="btn-speed" data-speed="100">100x</button>
+          <button class="btn-speed" data-speed="1000">1000x</button>
+          <button class="btn-speed" data-speed="0">Instant</button>
+        </div>
+      </div>
+
+      <div class="scrubber-wrap">
+        <input id="timeline-slider" type="range" min="0" max="100" step="0.1" value="0" disabled />
+        <span id="clock-display" class="clock-pill mono">0.0s / 0.0s</span>
+      </div>
+
+      <button id="btn-export-csv" class="btn btn-glass" disabled>⬇ Export CSV</button>
+    </div>
+
+    <div id="compare-banner" class="banner banner-compare hidden"></div>
+
+    <div id="stage" class="stage"></div>
+
+    <footer class="legend">
+      <span><i class="swatch sw-amber"></i> Tower: Nearest</span>
+      <span><i class="swatch sw-cyan"></i> Tower: Round Robin</span>
+      <span><i class="swatch sw-violet"></i> Tower: Smart DD</span>
+      <span><i class="swatch sw-emerald"></i> Tower: ESP32 Hardware</span>
+      <span><i class="swatch sw-ped"></i> Waiting Pedestrians</span>
+      <span><i class="swatch sw-skip"></i> Express Unserved Floor</span>
+    </footer>
+  </section>
+
+  <!-- Quick Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Smart Elevator System — Quick Guide</h3>
+        <button id="btn-close-guide" class="btn-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>How Destination Dispatch Works:</strong> Passengers enter their target floor before boarding. The online allocator picks the optimal elevator to minimize <code>DROPOFF − ASSIGN</code>.</p>
+        <ul>
+          <li><strong>4 Built-In Buildings (+ Generic):</strong> Office Tower, Ariel Express Tower, Sunset Residence, and Ariel Medical Center — plus any valid <code>*.config.json</code> placed in <code>configs/</code>.</li>
+          <li><strong>Time of Day &amp; Load:</strong> Switch between Morning Rush (Up-Peak), Midday (Mixed), Evening Rush (Down-Peak), and Night (Uniform) across Light to Stress loads.</li>
+          <li><strong>ESP32-S3-Zero Hardware Mode:</strong> Power the board via USB-C, connect PC WiFi to <code>ESP32-Elevator</code> (<code>elevator123</code>), and launch <em>ESP32 Hardware Mode</em>.</li>
+          <li><strong>Navigation:</strong> Click <strong>Overview</strong> in the top bar at any time to return to the welcome screen.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/city_scene.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
