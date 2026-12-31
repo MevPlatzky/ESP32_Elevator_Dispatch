@@ -1,5 +1,5 @@
 <p align="left">
-  <a href="README.md"><strong>🌐 Read in English</strong></a>
+  <a href="README.md"><strong> Read in English</strong></a>
 </p>
 
 # מערכת הקצאת מעליות חכמה — Smart Elevator Allocation System (Ex3)
