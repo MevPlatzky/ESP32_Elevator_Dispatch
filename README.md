@@ -1,5 +1,5 @@
 <p align="right">
-  <a href="README.he.md"><strong>🌐 לקריאה בעברית</strong></a>
+  <a href="README.he.md"><strong> לקריאה בעברית</strong></a>
 </p>
 
 # Smart Elevator Allocation System (Ex3)
