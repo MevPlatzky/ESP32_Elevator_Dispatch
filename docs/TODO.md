@@ -15,7 +15,7 @@
 | 8 | סימולציה + GUI | ⚠️ הסימולטור מוכן, ה-GUI באחריות השותף (משימה 2) |
 | 9 | אסטרטגיית בדיקות | ✅ [STP/STD](06_STP_STD.md) (מעודכן) |
 | 10 | פורמט הפלט | ✅ כולל איחוד re-requests ב-`metrics_from_events` |
-| 11 | ESP32 ב-WiFi/BLE | ❌ לא התחיל (משימה 1) |
+| 11 | ESP32 ב-WiFi/BLE | 🟡 קוד, קושחה ל-ESP32-S3-Zero ובדיקות Mock מוכנים; נותר אימות על הלוח הפיזי (משימה 1) |
 | 12 | סיכום תוצאות | ❌ לא התחיל (משימה 3) |
 
 ## תוצאות עד כה
@@ -34,10 +34,11 @@ python -m src.benchmark --num 600 --out data/benchmark_600.csv
 
 ## חובה להגשה
 
-- [ ] **1. ESP32 (סעיף 11)**
-  - **מצב קיים:** ה-API מתועד ב-[05_API.md](05_API.md), אבל אין קושחה ואין לקוח בצד המחשב.
-  - **מה לעשות:** לכתוב `ESP32HttpAllocator` ב-`src/algorithms/esp32_client.py`, שרת מדמה לבדיקות (TC-09), וקושחה ב-`esp32/firmware/`.
-  - **איך זה עוזר:** השרת המדמה מאפשר לפתח ולבדוק את התקשורת גם בלי לוח. `smart_core.py` משתמש רק ב-`math`, ולכן אמור לעבור ל-MicroPython כמעט כמו שהוא. את מעקב הנוסעים שב-`smart.py` צריך להתאים.
+- [ ] **1. ESP32 (סעיף 11) — קוד הושלם, נותר אימות על חומרה**
+  - [x] לקוח `ESP32HttpAllocator` ב-`src/algorithms/esp32_client.py` + דגלי CLI (`--algo esp32 --esp32-url`).
+  - [x] קושחת MicroPython מלאה ל-**ESP32-S3-Zero** ב-`esp32/firmware/` (`allocator_service.py`, `main.py`, `wifi_config.example.py`, `README.md`).
+  - [x] בדיקות אינטגרציה מול Mock HTTP Server ב-`tests/test_esp32.py` (TC-09, TC-10 + התאמה של 100% ל-`SmartCostAllocator`).
+  - [ ] צריבה והרצת סימולציה בפועל מול לוח ה-ESP32-S3-Zero הפיזי דרך WiFi.
 - [ ] **2. GUI (סעיף 8) — באחריות השותף**
   - **מצב קיים:** אין GUI. ב-`src/simulator/engine.py` כבר יש `snapshot()` עם מיקום רציף של המעליות, ו-`run()` מקבל `on_step`.
   - **מה לעשות:** דף דפדפן ב-`src/gui/` עם תנועת המעליות, שליטה במהירות ומדדים. מומלץ להציג שני אלגוריתמים זה לצד זה.

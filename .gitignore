@@ -19,6 +19,7 @@ env/
 
 # Secrets & local TLS certificates
 .env
+esp32/firmware/wifi_config.py
 *.pem
 *.key
 *.crt
